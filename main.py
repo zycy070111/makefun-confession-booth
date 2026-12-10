@@ -10,8 +10,13 @@ def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     assert LINE.count(".") + LINE.count("!") + LINE.count("?") == 1, "entry must be exactly one sentence"
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    assert "\n" not in LINE, "entry must be a single line"
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(LINE)
+    # Verify what was written: a truncated or empty entry must fail loudly.
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == LINE, "entry.txt does not match the entry"
 
 if __name__ == "__main__":
     main()
